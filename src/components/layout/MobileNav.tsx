@@ -10,12 +10,14 @@ interface MobileNavProps {
   isOpen: boolean;
   onClose: () => void;
   activeSection: string;
+  onNavigate?: (sectionHash?: string) => void;
 }
 
 export const MobileNav: React.FC<MobileNavProps> = ({
   isOpen,
   onClose,
   activeSection,
+  onNavigate,
 }) => {
   const { theme, toggleTheme } = useTheme();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -175,7 +177,13 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                 <a
                   key={link.label}
                   href={link.href}
-                  onClick={onClose}
+                  onClick={(e) => {
+                    onClose();
+                    if (onNavigate) {
+                      e.preventDefault();
+                      onNavigate(link.href);
+                    }
+                  }}
                   className={`mobile-nav-item flex items-center justify-between px-4 py-3 rounded-xl text-base font-body font-medium transition-all ${
                     isActive
                       ? 'bg-neutral-100 dark:bg-white/10 text-neutral-950 dark:text-white font-semibold'
@@ -201,7 +209,13 @@ export const MobileNav: React.FC<MobileNavProps> = ({
         <div className="pt-6 border-t border-neutral-200 dark:border-white/10 space-y-4">
           <a
             href="#contact"
-            onClick={onClose}
+            onClick={(e) => {
+              onClose();
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('#contact');
+              }
+            }}
             className="mobile-nav-item w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-neutral-950 text-white hover:bg-black dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 font-body font-semibold text-sm transition-all shadow-md"
           >
             <span>Let's Talk</span>

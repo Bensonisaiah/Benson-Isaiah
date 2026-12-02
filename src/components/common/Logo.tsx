@@ -12,21 +12,21 @@ export const Logo: React.FC<LogoProps> = ({
   showText = false,
 }) => {
   const sizeStyles = {
-    sm: 'w-8 h-8 p-0.5 rounded-lg',
-    md: 'w-9.5 h-9.5 p-1 rounded-xl',
-    lg: 'w-12 h-12 p-1.5 rounded-2xl',
+    sm: 'w-11 h-11 rounded-full',
+    md: 'w-12 h-12 rounded-full',
+    lg: 'w-14 h-14 rounded-full',
   };
 
   return (
     <div className={`flex items-center gap-2.5 group ${className}`}>
-      {/* Gothic B-I-Z Monogram Emblem */}
+      {/* B-I-Z Emblem */}
       <div
-        className={`${sizeStyles[size]} bg-neutral-950 dark:bg-black/80 border border-neutral-800 dark:border-white/15 overflow-hidden flex items-center justify-center shadow-sm dark:shadow-md dark:shadow-black/50 group-hover:border-neutral-700 dark:group-hover:border-white/30 group-hover:scale-105 transition-all duration-300`}
+        className={`${sizeStyles[size]} bg-[#292d30] border-2 border-neutral-900 dark:border-white/25 overflow-hidden flex items-center justify-center shadow-md dark:shadow-black/60 ring-2 ring-neutral-900/10 dark:ring-white/10 group-hover:border-indigo-500 dark:group-hover:border-indigo-400 group-hover:scale-105 transition-all duration-300`}
       >
         <img
-          src="/logo.webp"
+          src="/newlogo.jpeg"
           alt="Benson Isaiah Emblem"
-          className="w-full h-full object-contain filter drop-shadow-[0_0_8px_rgba(255,255,255,0.15)] group-hover:drop-shadow-[0_0_12px_rgba(255,255,255,0.3)] transition-all duration-300"
+          className="w-full h-full object-contain p-1 transition-transform duration-300 group-hover:scale-105"
           loading="eager"
           decoding="async"
         />

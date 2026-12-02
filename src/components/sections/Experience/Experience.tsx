@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { gsap, useGSAP } from '../../../lib/gsap';
 import { experiences } from '../../../data/experience';
@@ -7,49 +7,82 @@ import { SectionHeader } from '../../common/SectionHeader';
 import { Badge } from '../../common/Badge';
 
 export const Experience: React.FC = () => {
+  const [activeIndex, setActiveIndex] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
+  const hasInteracted = useRef(false);
 
+  const activeExp = experiences[activeIndex];
+
+  // Scroll-in reveal for the split showcase
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.fromTo(
-          '.timeline-progress',
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '.timeline-container',
-              start: 'top 75%',
-              end: 'bottom 70%',
-              scrub: 0.6,
-            },
-          }
-        );
+        gsap.from('.exp-rail-item', {
+          x: -20,
+          opacity: 0,
+          duration: 0.5,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.exp-showcase',
+            start: 'top 84%',
+            once: true,
+          },
+        });
 
-        gsap.utils.toArray<HTMLElement>('.exp-item').forEach((item) => {
-          const dot = item.querySelector('.exp-dot');
-          const card = item.querySelector('.exp-card');
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: item,
-              start: 'top 84%',
-              once: true,
-            },
-          });
-
-          if (dot) {
-            tl.from(dot, { scale: 0, duration: 0.4, ease: 'back.out(2)', clearProps: 'transform' });
-          }
-          if (card) {
-            tl.from(card, { x: 28, opacity: 0, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity' }, '-=0.25');
-          }
+        gsap.from('.exp-detail-panel', {
+          y: 24,
+          opacity: 0,
+          duration: 0.65,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.exp-showcase',
+            start: 'top 84%',
+            once: true,
+          },
         });
       });
     },
     { scope: sectionRef }
   );
+
+  // Smooth content transition when switching roles
+  useGSAP(
+    () => {
+      if (!hasInteracted.current) return;
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          '.exp-detail-animate',
+          { y: 12, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.35,
+            stagger: 0.05,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          }
+        );
+      });
+    },
+    { scope: detailRef, dependencies: [activeIndex] }
+  );
+
+  const handleSelect = (idx: number, shouldScrollMobile = false) => {
+    if (idx !== activeIndex) {
+      hasInteracted.current = true;
+      setActiveIndex(idx);
+    }
+
+    if (shouldScrollMobile && window.innerWidth < 1024 && detailRef.current) {
+      detailRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
     <section ref={sectionRef} id="experience" className="py-12 sm:py-16 border-t border-neutral-200 dark:border-white/5 relative">
@@ -61,55 +94,157 @@ export const Experience: React.FC = () => {
           subtitle="My professional path, milestones, and development contributions."
         />
 
-        <div className="max-w-3xl mx-auto">
-          <div className="timeline-container relative border-l-2 border-indigo-500/20 ml-4 sm:ml-6 pl-6 sm:pl-8 space-y-12">
-            {/* Animated Glowing Timeline Progress Line */}
-            <div className="timeline-progress absolute -left-[2px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-indigo-500 via-emerald-400 to-indigo-500 origin-top" />
+        <div className="exp-showcase grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch max-w-6xl mx-auto">
+          {/* Left Column: Interactive Numbered Role Selector Rail */}
+          <div className="lg:col-span-5 flex flex-col justify-between gap-2.5 h-full">
+            {experiences.map((exp, index) => {
+              const isActive = index === activeIndex;
+              const isCurrent = exp.period.toLowerCase().includes('present');
+              const [companyName] = exp.company.split('·').map((s) => s.trim());
 
-            {experiences.map((exp) => (
-              <div key={exp.id} className="exp-item relative group">
-                {/* Timeline node icon */}
-                <div className="exp-dot absolute -left-[35px] sm:-left-[43px] top-1.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white dark:bg-[#0B0C10] border-2 border-indigo-600 dark:border-indigo-500 flex items-center justify-center text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform shadow-sm">
-                  <div className="w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400" />
-                </div>
+              return (
+                <button
+                  key={exp.id}
+                  type="button"
+                  onClick={() => handleSelect(index, true)}
+                  className={`exp-rail-item group relative w-full text-left px-5 py-4 rounded-2xl border transition-all duration-200 cursor-pointer ${
+                    isActive
+                      ? 'bg-white dark:bg-white/10 border-indigo-500/50 dark:border-indigo-400/50 shadow-md ring-1 ring-indigo-500/15'
+                      : 'bg-neutral-50/70 dark:bg-white/[0.02] border-neutral-200/80 dark:border-white/5 hover:bg-white dark:hover:bg-white/[0.06] hover:border-neutral-300 dark:hover:border-white/20'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3
+                          className={`text-sm sm:text-base font-heading font-semibold truncate transition-colors ${
+                            isActive
+                              ? 'text-indigo-600 dark:text-indigo-400'
+                              : 'text-neutral-800 dark:text-neutral-200 group-hover:text-neutral-950 dark:group-hover:text-white'
+                          }`}
+                        >
+                          {exp.role}
+                        </h3>
+                        {isCurrent && (
+                          <span
+                            className="w-1.5 h-1.5 rounded-full shrink-0 bg-emerald-500"
+                            title="Current role"
+                          />
+                        )}
+                      </div>
+                      <p className="text-xs font-body truncate mt-0.5 text-neutral-500 dark:text-neutral-400">
+                        {companyName}
+                      </p>
+                    </div>
 
-                {/* Content Box */}
-                <div className="exp-card p-6 rounded-2xl bg-white/80 dark:bg-white/5 border border-neutral-200 dark:border-white/10 hover:border-neutral-300 dark:hover:border-indigo-500/30 shadow-sm transition-all">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
-                    <h3 className="text-lg font-heading font-semibold text-neutral-950 dark:text-white">
-                      {exp.role}
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <span
+                        className={`text-[11px] font-body font-medium transition-colors ${
+                          isActive
+                            ? 'text-neutral-700 dark:text-neutral-200'
+                            : 'text-neutral-500 dark:text-neutral-400'
+                        }`}
+                      >
+                        {exp.period}
+                      </span>
+                      <Icon
+                        icon="mdi:chevron-right"
+                        className={`w-4 h-4 transition-all duration-200 ${
+                          isActive
+                            ? 'text-indigo-600 dark:text-indigo-400 translate-x-0.5'
+                            : 'text-neutral-400 dark:text-neutral-500 group-hover:translate-x-0.5'
+                        }`}
+                      />
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Column: Editorial Role Detail Stage */}
+          <div className="lg:col-span-7">
+            <div
+              ref={detailRef}
+              className="exp-detail-panel scroll-mt-24 relative h-full rounded-3xl bg-white/90 dark:bg-white/[0.04] border border-neutral-200 dark:border-white/10 p-6 sm:p-8 shadow-sm flex flex-col justify-between overflow-hidden"
+            >
+              {/* Subtle Corner Glow */}
+              <div className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-indigo-500/10 dark:bg-indigo-500/15 blur-3xl" />
+
+              <div className="relative z-10 space-y-6">
+                {/* Header */}
+                <div className="exp-detail-animate flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 pb-5 border-b border-neutral-200 dark:border-white/10">
+                  <div>
+                    {activeExp.period.toLowerCase().includes('present') && (
+                      <div className="mb-2">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-body font-medium text-emerald-600 dark:text-emerald-400">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          Current Role
+                        </span>
+                      </div>
+                    )}
+
+                    <h3 className="text-2xl sm:text-3xl font-heading font-semibold text-neutral-950 dark:text-white tracking-tight">
+                      {activeExp.role}
                     </h3>
-                    <span className="text-xs font-body font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20 w-fit">
-                      {exp.period}
-                    </span>
+                    <p className="text-sm font-body font-medium text-neutral-600 dark:text-neutral-300 mt-1.5 flex items-center gap-2">
+                      <Icon icon="mdi:domain" className="w-4 h-4 text-indigo-500 shrink-0" />
+                      <span>{activeExp.company}</span>
+                    </p>
                   </div>
 
-                  <p className="text-sm font-body font-medium text-neutral-600 dark:text-neutral-300 mb-4 flex items-center gap-2">
-                    <Icon icon="mdi:domain" className="w-4 h-4 text-neutral-400" />
-                    {exp.company}
-                  </p>
+                  <span className="text-xs font-body font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-3.5 py-1.5 rounded-full border border-indigo-500/20 w-fit shrink-0">
+                    {activeExp.period}
+                  </span>
+                </div>
 
-                  <ul className="space-y-2 mb-6">
-                    {exp.description.map((point, index) => (
+                {/* Contributions */}
+                <div className="space-y-3">
+                  <p className="exp-detail-animate text-xs font-heading font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                    Key Contributions &amp; Impact
+                  </p>
+                  <ul className="space-y-3">
+                    {activeExp.description.map((point, idx) => (
                       <li
-                        key={index}
-                        className="text-sm font-body font-normal text-neutral-600 dark:text-neutral-400 leading-relaxed flex items-start gap-2"
+                        key={idx}
+                        className="exp-detail-animate flex items-start gap-3 text-sm sm:text-base font-body text-neutral-600 dark:text-neutral-300 leading-relaxed"
                       >
-                        <span className="text-indigo-600 dark:text-indigo-400 mt-1">▹</span>
+                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400 shrink-0" />
                         <span>{point}</span>
                       </li>
                     ))}
                   </ul>
-
-                  {/* Technologies */}
-                  <div className="flex flex-wrap gap-1.5 pt-4 border-t border-neutral-200 dark:border-white/10">
-                    {exp.technologies.map((tech) => (
-                      <Badge key={tech} label={tech} variant="outline" />
-                    ))}
-                  </div>
                 </div>
               </div>
-            ))}
+
+              {/* Footer: Technologies + Step Controls */}
+              <div className="relative z-10 pt-6 mt-6 border-t border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="exp-detail-animate flex flex-wrap gap-1.5">
+                  {activeExp.technologies.map((tech) => (
+                    <Badge key={tech} label={tech} variant="outline" />
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
+                  <button
+                    type="button"
+                    onClick={() => handleSelect((activeIndex - 1 + experiences.length) % experiences.length)}
+                    aria-label="Previous experience"
+                    className="p-2 rounded-full bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:border-neutral-300 dark:hover:border-white/25 transition-all cursor-pointer"
+                  >
+                    <Icon icon="mdi:chevron-left" className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelect((activeIndex + 1) % experiences.length)}
+                    aria-label="Next experience"
+                    className="p-2 rounded-full bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:border-neutral-300 dark:hover:border-white/25 transition-all cursor-pointer"
+                  >
+                    <Icon icon="mdi:chevron-right" className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </Container>

@@ -2,16 +2,19 @@ import React from 'react';
 import { Icon } from '@iconify/react';
 import { personalInfo } from '../../data/personalInfo';
 import { navLinks } from '../../data/navigation';
-import { Container } from '../common/Container';
 import { Logo } from '../common/Logo';
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  onNavigate?: (sectionHash?: string) => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-neutral-200 dark:border-white/10 bg-neutral-100/70 dark:bg-[#0B0C10]/90 pt-16 pb-12 transition-colors duration-300">
-      <Container>
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8 pb-12 border-b border-neutral-200 dark:border-white/10">
+    <footer className="w-full border-t border-neutral-200 dark:border-white/10 bg-neutral-100/70 dark:bg-[#0B0C10]/90 pt-14 pb-10 transition-colors duration-300">
+      <div className="w-full px-4 sm:px-6">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-8 pb-10 border-b border-neutral-200 dark:border-white/10">
           {/* Logo and Tagline */}
           <div className="text-center md:text-left">
             <div className="flex items-center justify-center md:justify-start gap-2.5 mb-2">
@@ -26,11 +29,17 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Quick Nav Links */}
-          <div className="flex flex-wrap justify-center gap-6">
+          <div className="flex flex-wrap justify-center gap-6 lg:gap-8">
             {navLinks.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate(link.href);
+                  }
+                }}
                 className="text-sm font-body font-medium text-neutral-600 dark:text-gray-400 hover:text-neutral-950 dark:hover:text-white transition-colors"
               >
                 {link.label}
@@ -62,7 +71,7 @@ export const Footer: React.FC = () => {
             Built with React 19, TypeScript & Tailwind CSS
           </p>
         </div>
-      </Container>
+      </div>
     </footer>
   );
 };

@@ -1,4 +1,10 @@
 import type { PersonalInfo } from '../types';
+import { getYearsOfExperience } from './experience';
+import { learningProjects, seriousProjects } from './projects';
+import { skillCategories } from './skills';
+
+const totalSkills = skillCategories.reduce((sum, category) => sum + category.skills.length, 0);
+const totalProjects = seriousProjects.length + learningProjects.length;
 
 export const personalInfo: PersonalInfo = {
   name: 'Benson Isaiah',
@@ -9,9 +15,9 @@ export const personalInfo: PersonalInfo = {
   availableForHire: true,
   resumeUrl: '#',
   bio: [
-    'I am a passionate Full Stack Engineer specializing in building modern web applications with React, TypeScript, Node.js, and cloud ecosystems.',
-    'I focus on writing clean, scalable code and delivering seamless user experiences from frontend interfaces to robust backend architectures.',
-    'Always curious, eager to solve complex problems, and constantly exploring cutting-edge web technologies.'
+    'Every successful business starts with an idea. The challenge is turning that idea into a digital product that solves real problems and delivers value — that is where I come in.',
+    'I am a Front-End Web Developer and Software Engineer who transforms ideas into modern, scalable, and user-friendly software solutions. Technology should do more than function: it should improve everyday experiences and help businesses grow with confidence.',
+    'Whether building a new product from scratch or elevating an existing platform, I focus on creating reliable, intuitive software built to make a lasting impact.',
   ],
   socials: [
     {
@@ -36,9 +42,9 @@ export const personalInfo: PersonalInfo = {
     },
   ],
   stats: [
-    { label: 'Years Experience', value: '3+' },
-    { label: 'Projects Completed', value: '15+' },
-    { label: 'Core Technologies', value: '10+' },
+    { label: 'Years Experience', value: `${getYearsOfExperience()}+` },
+    { label: 'Projects Completed', value: `${totalProjects}+` },
+    { label: 'Core Technologies', value: `${totalSkills}+` },
     { label: 'Client Satisfaction', value: '100%' },
   ],
 };
