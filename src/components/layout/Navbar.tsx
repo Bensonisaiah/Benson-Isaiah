@@ -10,7 +10,11 @@ import { Container } from '../common/Container';
 import { Logo } from '../common/Logo';
 import { MobileNav } from './MobileNav';
 
-export const Navbar: React.FC = () => {
+interface NavbarProps {
+  onNavigate?: (sectionHash?: string) => void;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
   const isScrolled = useScrollHeader(20);
@@ -54,7 +58,8 @@ export const Navbar: React.FC = () => {
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  if (onNavigate) onNavigate('#');
+                  else window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className="flex items-center gap-2 group transition-transform hover:scale-105"
                 aria-label="Home"
@@ -74,6 +79,12 @@ export const Navbar: React.FC = () => {
                   <a
                     key={link.label}
                     href={link.href}
+                    onClick={(e) => {
+                      if (onNavigate) {
+                        e.preventDefault();
+                        onNavigate(link.href);
+                      }
+                    }}
                     className={`group flex items-baseline gap-1 text-sm font-body font-medium transition-colors duration-200 ${
                       isActive
                         ? 'text-neutral-950 dark:text-white font-semibold'
@@ -116,6 +127,12 @@ export const Navbar: React.FC = () => {
               {/* Pill Button: Let's Talk ↗ */}
               <a
                 href="#contact"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate('#contact');
+                  }
+                }}
                 className="hidden sm:inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-neutral-950 text-white hover:bg-black dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 font-body font-semibold text-sm shadow-md hover:scale-105 active:scale-95 transition-all duration-200 group/btn"
               >
                 <span>Let's Talk</span>
@@ -143,6 +160,7 @@ export const Navbar: React.FC = () => {
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
         activeSection={activeSection}
+        onNavigate={onNavigate}
       />
     </>
   );

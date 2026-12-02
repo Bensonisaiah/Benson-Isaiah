@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { gsap, ScrollTrigger, useGSAP } from '../../../lib/gsap';
-import { projects } from '../../../data/projects';
+import { seriousProjects } from '../../../data/projects';
 import type { ProjectCategory } from '../../../types';
 import { Container } from '../../common/Container';
 import { SectionHeader } from '../../common/SectionHeader';
@@ -10,7 +10,11 @@ import { Badge } from '../../common/Badge';
 
 const categories: ProjectCategory[] = ['All', 'Full Stack', 'Frontend'];
 
-export const Projects: React.FC = () => {
+interface ProjectsProps {
+  onOpenLearningProjects?: () => void;
+}
+
+export const Projects: React.FC<ProjectsProps> = ({ onOpenLearningProjects }) => {
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
   const sectionRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -18,8 +22,8 @@ export const Projects: React.FC = () => {
 
   const filteredProjects =
     selectedCategory === 'All'
-      ? projects
-      : projects.filter((project) => project.category === selectedCategory);
+      ? seriousProjects
+      : seriousProjects.filter((project) => project.category === selectedCategory);
 
   useGSAP(
     () => {
@@ -97,16 +101,19 @@ export const Projects: React.FC = () => {
         <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredProjects.map((project) => (
             <Card key={project.id} className="project-card flex flex-col h-full group">
-              {/* Card top banner / preview box */}
-              <div className="h-44 rounded-xl bg-gradient-to-tr from-neutral-100 to-neutral-200 dark:from-neutral-900/90 dark:to-neutral-950 border border-neutral-200 dark:border-white/10 flex items-center justify-center relative overflow-hidden mb-5">
-                <div className="text-center p-4">
-                  <div className="w-12 h-12 mx-auto rounded-xl bg-white dark:bg-white/10 shadow-sm flex items-center justify-center text-neutral-800 dark:text-indigo-400 mb-2">
-                    <Icon icon="mdi:rocket-launch-outline" className="w-6 h-6" />
-                  </div>
-                  <span className="text-xs uppercase tracking-wider font-semibold text-neutral-600 dark:text-neutral-400">
-                    {project.category}
-                  </span>
-                </div>
+              {/* Card top banner / preview image */}
+              <div className="h-44 rounded-xl bg-[#0b0f14] border border-neutral-200 dark:border-white/10 relative overflow-hidden mb-5">
+                <img
+                  src={project.image || '/newlogo.jpeg'}
+                  alt={project.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[10px] uppercase tracking-wider font-semibold text-white">
+                  {project.category}
+                </span>
               </div>
 
               {/* Title & Description */}
@@ -158,6 +165,26 @@ export const Projects: React.FC = () => {
             </Card>
           ))}
         </div>
+
+        {/* Clean Text Link to Learning Projects Page */}
+        {onOpenLearningProjects && (
+          <div className="mt-8 text-center">
+            <p className="text-sm font-body text-neutral-500 dark:text-neutral-400">
+              Want to explore my earlier practice builds?{' '}
+              <button
+                type="button"
+                onClick={onOpenLearningProjects}
+                className="inline-flex items-center gap-1 font-medium text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4 cursor-pointer group"
+              >
+                <span>See learning projects</span>
+                <Icon
+                  icon="lucide:arrow-up-right"
+                  className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </button>
+            </p>
+          </div>
+        )}
       </Container>
     </section>
   );

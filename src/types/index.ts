@@ -63,6 +63,16 @@ export interface ExperienceItem {
   technologies: string[];
 }
 
+export interface EducationItem {
+  id: string;
+  school: string;
+  degree: string;
+  fieldOfStudy: string;
+  period: string;
+  activities?: string;
+  skills: string[];
+}
+
 export interface DeviceMockupItem {
   image?: string; // Image path or URL (e.g. '/mockups/laptop.png'). If empty, falls back to built-in product UI preview
   title: string;
